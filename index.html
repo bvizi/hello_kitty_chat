@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hello Kitty Terminal — Chatbot</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="hero__bow" aria-hidden="true"></div>
+    <h1 class="hero__title">✿ HELLO KITTY TERMINAL ✿</h1>
+    <p class="hero__subtitle">// a very cute command line</p>
+  </header>
+
+  <main class="terminal-window" role="region" aria-label="Chatbot terminal">
+    <div class="terminal-window__titlebar">
+      <span class="titlebar__ears" aria-hidden="true"></span>
+      <span class="titlebar__dots" aria-hidden="true">
+        <span class="dot dot--pink"></span>
+        <span class="dot dot--white"></span>
+        <span class="dot dot--gold"></span>
+      </span>
+      <span class="titlebar__label">kitty@chatbot: ~/chat</span>
+    </div>
+
+    <div class="terminal-window__body">
+      <div class="crt-overlay" aria-hidden="true"></div>
+
+      <ul id="chat-log" class="chat-log" aria-live="polite" aria-relevant="additions">
+        <li class="msg msg--bot">
+          <span class="msg__prefix">bot&gt;</span>
+          <span class="msg__text">Hii! I'm your Hello Kitty terminal bot ✿ Type something below to chat~</span>
+        </li>
+      </ul>
+
+      <div id="typing-indicator" class="typing-indicator" hidden>
+        <span class="msg__prefix">bot&gt;</span>
+        <span class="typing-indicator__dots">
+          <span></span><span></span><span></span>
+        </span>
+      </div>
+
+      <div id="prompt-chips" class="prompt-chips">
+        <button type="button" class="prompt-chip" data-prompt="tell me a joke">
+          <span aria-hidden="true">&gt;</span> tell me a joke
+        </button>
+        <button type="button" class="prompt-chip" data-prompt="what can you do?">
+          <span aria-hidden="true">&gt;</span> what can you do?
+        </button>
+        <button type="button" class="prompt-chip" data-prompt="say hi in kitty-speak">
+          <span aria-hidden="true">&gt;</span> say hi in kitty-speak
+        </button>
+      </div>
+
+      <form id="chat-form" class="chat-input-line" autocomplete="off">
+        <label for="chat-input" class="chat-input-line__prompt">you&gt;</label>
+        <input
+          id="chat-input"
+          name="message"
+          type="text"
+          class="chat-input-line__field"
+          placeholder="type a message..."
+          aria-label="Type your message to the bot"
+        />
+        <button type="submit" class="chat-input-line__send">send</button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="page-footer">
+    <p>made with ♡ — powered by n8n (soon)</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
