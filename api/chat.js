@@ -1,4 +1,41 @@
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 10;
+// Best-effort only: resets on cold start and isn't shared across concurrent
+// instances, but stops basic abuse loops without any external dependency.
+const requestLog = new Map(); // ip -> { count, windowStart }
+
+function isRateLimited(ip) {
+  const now = Date.now();
+
+  if (Math.random() < 0.01) {
+    for (const [key, entry] of requestLog) {
+      if (now - entry.windowStart > RATE_LIMIT_WINDOW_MS) {
+        requestLog.delete(key);
+      }
+    }
+  }
+
+  const entry = requestLog.get(ip);
+  if (!entry || now - entry.windowStart > RATE_LIMIT_WINDOW_MS) {
+    requestLog.set(ip, { count: 1, windowStart: now });
+    return false;
+  }
+
+  entry.count += 1;
+  return entry.count > RATE_LIMIT_MAX_REQUESTS;
+}
+
 export default async function handler(req, res) {
+  const ip =
+    req.headers["x-forwarded-for"]?.toString().split(",")[0].trim() ||
+    req.socket?.remoteAddress ||
+    "unknown";
+
+  if (isRateLimited(ip)) {
+    res.status(429).json({ error: "too many requests, slow down" });
+    return;
+  }
+
   const message = (req.query.message || "").toString().trim();
   if (!message) {
     res.status(400).json({ error: "message is required" });
