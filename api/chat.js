@@ -25,7 +25,14 @@ function isRateLimited(ip) {
   return entry.count > RATE_LIMIT_MAX_REQUESTS;
 }
 
+const UPSTREAM_TIMEOUT_MS = 20_000;
+
 export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    res.status(405).json({ error: "method not allowed" });
+    return;
+  }
+
   const ip =
     req.headers["x-forwarded-for"]?.toString().split(",")[0].trim() ||
     req.socket?.remoteAddress ||
@@ -36,7 +43,7 @@ export default async function handler(req, res) {
     return;
   }
 
-  const message = (req.query.message || "").toString().trim();
+  const message = (req.body?.message || "").toString().trim();
   if (!message) {
     res.status(400).json({ error: "message is required" });
     return;
@@ -52,7 +59,7 @@ export default async function handler(req, res) {
   url.searchParams.set("chatInput", message);
 
   try {
-    const n8nRes = await fetch(url);
+    const n8nRes = await fetch(url, { signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) });
     if (!n8nRes.ok) {
       res.status(502).json({ error: "upstream error" });
       return;
@@ -66,7 +73,11 @@ export default async function handler(req, res) {
     }
 
     res.status(200).json({ text });
-  } catch {
+  } catch (err) {
+    if (err.name === "TimeoutError") {
+      res.status(504).json({ error: "upstream timed out" });
+      return;
+    }
     res.status(502).json({ error: "upstream request failed" });
   }
 }

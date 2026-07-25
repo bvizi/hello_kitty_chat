@@ -42,19 +42,33 @@
     }
   }
 
+  const REQUEST_TIMEOUT_MS = 25_000;
+
   /**
    * Input: `message` (string) — the raw trimmed text the user sent.
    * Output: a Promise<string> resolving to the bot's reply text.
-   * Throws on network failure or a non-OK response so the caller's catch
-   * block can render an error message in the chat log.
+   * Throws on network failure, timeout, or a non-OK response so the
+   * caller's catch block can render an error message in the chat log.
    */
   async function sendMessageToBot(message) {
-    const url = new URL("/api/chat", window.location.origin);
-    url.searchParams.set("message", message);
+    let res;
+    try {
+      res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message }),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+    } catch (err) {
+      if (err.name === "TimeoutError") {
+        throw new Error("request timed out, try again");
+      }
+      throw err;
+    }
 
-    const res = await fetch(url);
     if (!res.ok) {
-      throw new Error(`request failed (${res.status})`);
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.error || `request failed (${res.status})`);
     }
 
     const data = await res.json();
